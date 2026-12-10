@@ -1,8 +1,20 @@
 {
   "name": "agent-brain-starter",
   "version": "0.1.0",
-  "private": true,
+  "license": "MIT",
   "description": "A local, profession-based starter kit for AI agents.",
+  "homepage": "https://sajeetharan.github.io/agent-brain/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sajeetharan/agent-brain.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sajeetharan/agent-brain/issues"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
   "type": "module",
   "bin": {
     "agent-brain": "./bin/agent-brain.js"
@@ -11,7 +23,8 @@
     "build:web": "node scripts/build-web.js",
     "start": "node bin/agent-brain.js",
     "test": "node --test",
-    "check": "node --check bin/agent-brain.js && node --check src/cli.js && node --check src/packs.js && node --check src/setup.js && node --check src/render.js && node --check web/app.js && node --check web/archive.js && node --check web/analytics.js && node --check scripts/build-web.js"
+    "check": "node --check bin/agent-brain.js && node --check src/cli.js && node --check src/packs.js && node --check src/setup.js && node --check src/render.js && node --check web/app.js && node --check web/archive.js && node --check web/analytics.js && node --check scripts/build-web.js",
+    "prepublishOnly": "npm run check && npm test"
   },
   "engines": {
     "node": ">=22"
@@ -19,7 +32,8 @@
   "files": [
     "bin",
     "src",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "devDependencies": {
     "esbuild": "^0.28.2",

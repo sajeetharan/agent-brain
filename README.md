@@ -191,8 +191,16 @@ Explicit quick/deep interviews still require an interactive terminal. Without
 `--yes`, writing requires confirmation. `--dry-run` never writes files.
 
 Optional: run `npm link` in this repository to make `agent-brain` available on
-your local PATH. No public npm package or GitHub repository is created by this
-setup.
+your local PATH. This links your local checkout; it does not publish a package.
+
+Once a release is published to npm, the CLI can also be run without cloning:
+
+```powershell
+npx --registry=https://registry.npmjs.org/ agent-brain-starter init
+```
+
+This downloads and runs the CLI locally and requires Node.js 22 or newer.
+The browser wizard remains the no-install option.
 
 ### Generated files
 
@@ -322,3 +330,28 @@ verify no-write previews and overwrite protection, and check approved feedback
 and invalid inputs. Browser archive tests verify generated ZIP contents,
 including Unicode answers and tool-specific files. Temporary test directories
 are removed afterward.
+
+### Publishing the CLI (maintainers)
+
+The npm package includes only the CLI sources, README, package metadata, and
+MIT license. It does not include personalized kits, browser assets, or the
+promotional video. The browser wizard is distributed separately through
+GitHub Pages.
+
+Before publishing, verify that the package name and version are available to
+your npm account. Review the archive contents, then authenticate and publish:
+
+```powershell
+npm pack --dry-run
+npm login --registry=https://registry.npmjs.org/
+npm publish --access public --registry=https://registry.npmjs.org/
+```
+
+Publishing runs syntax checks and tests through `prepublishOnly`. Complete any
+npm browser authentication or two-factor approval yourself; never commit npm
+credentials. For later releases, choose a new version before publishing.
+
+## License
+
+The project code is available under the [MIT license](LICENSE).
+The promotional video's third-party music is not covered by this code license.
