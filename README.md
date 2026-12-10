@@ -8,6 +8,15 @@ Choose a workflow, select your approved AI tools, and answer four optional
 questions. Preview and download an editable Markdown kit of preferences,
 workflows, and quality checks.
 
+## Watch the demo
+
+[![Watch the Agent Brain demo](assets/agent-brain-promo-poster.jpg)](https://sajeetharan.github.io/agent-brain/assets/agent-brain-promo.mp4)
+
+[Watch the 30-second video](https://sajeetharan.github.io/agent-brain/assets/agent-brain-promo.mp4)
+to see the wizard, personalized kit, and live website.
+
+## Get started
+
 - No installation, account, or API key required for the wizard.
 - Six starting workflows: Product Manager, Software Engineer, Designer,
   Founder, Marketer, and Data Analyst.
