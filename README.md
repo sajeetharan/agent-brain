@@ -16,8 +16,8 @@ requirements.
 
 [![Watch the Agent Brain demo](https://sajeetharan.github.io/agent-brain/assets/agent-brain-promo-poster.jpg)](https://sajeetharan.github.io/agent-brain/assets/agent-brain-promo.mp4)
 
-[Watch the 30-second video](https://sajeetharan.github.io/agent-brain/assets/agent-brain-promo.mp4)
-to see the wizard, personalized kit, and live website.
+[Watch the 40-second video](https://sajeetharan.github.io/agent-brain/assets/agent-brain-promo.mp4)
+to see the browser wizard, personalized kit, and `npx` CLI setup.
 
 ## What can it help you do?
 
