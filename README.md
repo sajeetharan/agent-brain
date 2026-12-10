@@ -264,6 +264,12 @@ personalized kit.
 
 ## Help improve the kit
 
+Contributions are welcome, including documentation and profession workflows.
+Read the [contribution guide](CONTRIBUTING.md) for development setup, validation,
+and pull request guidance. Use the
+[bug report or feature request templates](https://github.com/sajeetharan/agent-brain/issues/new/choose)
+to report a problem or suggest an improvement.
+
 Try a fictional example first, then a permitted real task. Useful feedback includes:
 
 - Could you finish setup without help?
