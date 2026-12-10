@@ -196,7 +196,7 @@ your local PATH. This links your local checkout; it does not publish a package.
 Once a release is published to npm, the CLI can also be run without cloning:
 
 ```powershell
-npx --registry=https://registry.npmjs.org/ agent-brain-starter init
+npx --registry=https://registry.npmjs.org/ @sajeetharan/agent-brain-starter init
 ```
 
 This downloads and runs the CLI locally and requires Node.js 22 or newer.
@@ -337,6 +337,9 @@ The npm package includes only the CLI sources, README, package metadata, and
 MIT license. It does not include personalized kits, browser assets, or the
 promotional video. The browser wizard is distributed separately through
 GitHub Pages.
+
+The public package name is `@sajeetharan/agent-brain-starter`. Publishing
+requires an npm account with permission to publish under the `sajeetharan` scope.
 
 Before publishing, verify that the package name and version are available to
 your npm account. Review the archive contents, then authenticate and publish:

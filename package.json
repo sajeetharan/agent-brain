@@ -1,5 +1,5 @@
 {
-  "name": "agent-brain-starter",
+  "name": "@sajeetharan/agent-brain-starter",
   "version": "0.1.0",
   "license": "MIT",
   "description": "A local, profession-based starter kit for AI agents.",
@@ -17,7 +17,7 @@
   },
   "type": "module",
   "bin": {
-    "agent-brain": "./bin/agent-brain.js"
+    "agent-brain": "bin/agent-brain.js"
   },
   "scripts": {
     "build:web": "node scripts/build-web.js",
