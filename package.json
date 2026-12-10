@@ -1,5 +1,5 @@
 {
-  "name": "@sajeetharan/agent-brain-starter",
+  "name": "agent-brain-starter",
   "version": "0.1.0",
   "license": "MIT",
   "description": "A local, profession-based starter kit for AI agents.",
