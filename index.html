@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; frame-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Set up your Agent Brain</title>
   <style>:root {
   color-scheme: light;
@@ -114,6 +114,11 @@ pre { background: #f7f8fc; border: 1px solid var(--border); border-radius: 10px;
 #preview { max-height: 400px; overflow: auto; }
 .review-summary { display: inline-block; font-size: .8125rem; color: var(--accent); padding: 8px 12px; background: var(--tint); border: 1px solid #dcd5f5; border-radius: 8px; margin-top: 4px; overflow-wrap: anywhere; }
 .next-steps { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 24px; }
+.analytics-consent { margin-top: 24px; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); }
+.analytics-choice { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; cursor: pointer; font-size: .875rem; font-weight: 600; }
+.analytics-choice input { margin-top: 5px; }
+.analytics-consent p { color: var(--muted); font-size: .8125rem; margin: 8px 0 0; }
+.analytics-consent #analytics-status:empty { display: none; }
 .next-steps ol { padding-left: 20px; }
 .next-steps li, .next-steps p { font-size: .875rem; color: var(--muted); }
 .next-steps li { padding-left: 4px; margin-bottom: 12px; }
@@ -303,6 +308,15 @@ footer { display: flex; justify-content: space-between; gap: 20px; border-top: 1
             <label for="preview-file">Preview a file</label>
             <select id="preview-file"></select>
             <pre id="preview" tabindex="0" aria-label="Generated file contents"></pre>
+            <div id="analytics-consent" class="analytics-consent" hidden>
+              <label class="analytics-choice"><input id="allow-analytics" type="checkbox" aria-describedby="analytics-help"><span>Allow Google Analytics to count my download request (optional)</span></label>
+              <p id="analytics-help">Off by default. Only a download event is sent, not your answers,
+                selected role, tools, or generated files. Google may process network and device information.
+                Google may set analytics cookies after you opt in. Your consent choice is not saved by this page.
+                Offline copies never report.
+                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy</a>.</p>
+              <p id="analytics-status" role="status" aria-live="polite"></p>
+            </div>
             <aside class="next-steps" aria-label="Getting started after download">
               <h3>Your next conversation starts here.</h3>
               <ol>
@@ -367,7 +381,8 @@ footer { display: flex; justify-content: space-between; gap: 20px; border-top: 1
       <div class="privacy">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8 3v6c0 4-5 8-8 9-3-1-8-5-8-9V6l8-3Z M8 12l3 3 5-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <div><strong>Your context stays with you.</strong>
-          <p>Answers stay in this page until downloaded. No uploads, analytics, or browser storage.
+          <p>Answers stay in this page until downloaded and are not uploaded or saved in browser storage.
+            Optional, opt-in download analytics is available on the live site.
             Keep personal, customer, confidential, and secret information out.</p></div>
       </div>
     </aside>
@@ -1421,6 +1436,56 @@ your answers: review before sharing or committing them.
     return zipSync(entries, { level: 0 });
   }
 
+  // web/analytics.js
+  var site = "https://sajeetharan.github.io";
+  var paths = /* @__PURE__ */ new Set(["/agent-brain/", "/agent-brain/index.html"]);
+  function createDownloadTracker(browser, reportStatus) {
+    const available = browser.location.origin === site && paths.has(browser.location.pathname);
+    return {
+      available,
+      track(consented) {
+        if (!available || !consented) return;
+        const frame = browser.document.createElement("iframe");
+        frame.hidden = true;
+        frame.title = "Optional download analytics";
+        frame.src = `${site}/agent-brain/analytics.html`;
+        frame.referrerPolicy = "no-referrer";
+        let requested = false;
+        const cleanup = () => {
+          browser.clearTimeout(timeout);
+          browser.removeEventListener("message", receive);
+          frame.remove();
+        };
+        const fail = () => {
+          cleanup();
+          browser.console.warn("Optional download analytics unavailable.");
+          reportStatus("Your ZIP download is unaffected, but optional analytics could not finish. This request may not be counted.");
+        };
+        const receive = (event) => {
+          if (event.source !== frame.contentWindow || event.origin !== site) return;
+          if (event.data?.type === "agent-brain-analytics-ready" && !requested) {
+            requested = true;
+            frame.contentWindow.postMessage({ type: "agent-brain-download-requested" }, site);
+          } else if (event.data?.type === "agent-brain-analytics-complete" && requested) {
+            cleanup();
+          } else if (event.data?.type === "agent-brain-analytics-error") {
+            fail();
+          }
+        };
+        const timeout = browser.setTimeout(fail, 15e3);
+        browser.addEventListener("message", receive);
+        frame.addEventListener("error", fail, { once: true });
+        reportStatus("Optional analytics requested. Reporting may be delayed or blocked by your browser.");
+        try {
+          browser.document.body.append(frame);
+        } catch (error) {
+          fail();
+          browser.console.error(error);
+        }
+      }
+    };
+  }
+
   // web/app.js
   var form = document.querySelector("#setup-form");
   var back = document.querySelector("#back");
@@ -1431,6 +1496,10 @@ your answers: review before sharing or committing them.
   var status = document.querySelector("#status");
   var actionError = document.querySelector("#action-error");
   var toolError = document.querySelector("#tool-error");
+  var analytics = createDownloadTracker(window, (message) => {
+    document.querySelector("#analytics-status").textContent = message;
+  });
+  document.querySelector("#analytics-consent").hidden = !analytics.available;
   var step = 0;
   var reviewedConfig;
   var files;
@@ -1594,6 +1663,7 @@ your answers: review before sharing or committing them.
     preview.textContent = files[fileSelect.value];
   });
   download.addEventListener("click", () => {
+    let downloadRequested = false;
     download.disabled = true;
     actionError.hidden = true;
     status.textContent = "Preparing your ZIP...";
@@ -1605,6 +1675,7 @@ your answers: review before sharing or committing them.
       link.download = `agent-brain-${reviewedConfig.profession}.zip`;
       document.body.append(link);
       link.click();
+      downloadRequested = true;
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 6e4);
       status.textContent = "Download requested. Check your browser downloads, extract the ZIP, and follow the steps above. You can download again if needed.";
@@ -1614,6 +1685,7 @@ your answers: review before sharing or committing them.
     } finally {
       download.disabled = false;
     }
+    if (downloadRequested) analytics.track(document.querySelector("#allow-analytics").checked);
   });
   document.querySelector("#load-error").hidden = true;
   document.querySelector("#app").hidden = false;
