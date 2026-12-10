@@ -2,6 +2,7 @@ import { packs, questions } from '../src/packs.js';
 import { renderSetup } from '../src/render.js';
 import { createArchive } from './archive.js';
 import { createDownloadTracker } from './analytics.js';
+import { startSetupNavigation } from './navigation.js';
 
 const form = document.querySelector('#setup-form');
 const back = document.querySelector('#back');
@@ -231,3 +232,16 @@ download.addEventListener('click', () => {
 document.querySelector('#load-error').hidden = true;
 document.querySelector('#app').hidden = false;
 updateKitSummary();
+startSetupNavigation(window);
+
+document.querySelector('#copy-command').addEventListener('click', async () => {
+  const copyStatus = document.querySelector('#copy-status');
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable in this browser.');
+    await navigator.clipboard.writeText(document.querySelector('#cli-command').textContent);
+    copyStatus.textContent = 'Command copied. Paste it into your terminal to get started.';
+  } catch (error) {
+    console.warn('Could not copy the CLI command.', error);
+    copyStatus.textContent = 'Could not copy automatically. Select and copy the command above.';
+  }
+});

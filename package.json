@@ -23,7 +23,7 @@
     "build:web": "node scripts/build-web.js",
     "start": "node bin/agent-brain.js",
     "test": "node --test",
-    "check": "node --check bin/agent-brain.js && node --check src/cli.js && node --check src/packs.js && node --check src/setup.js && node --check src/render.js && node --check web/app.js && node --check web/archive.js && node --check web/analytics.js && node --check scripts/build-web.js",
+    "check": "node --check bin/agent-brain.js && node --check src/cli.js && node --check src/packs.js && node --check src/setup.js && node --check src/render.js && node --check web/app.js && node --check web/archive.js && node --check web/analytics.js && node --check web/navigation.js && node --check scripts/build-web.js",
     "prepublishOnly": "npm run check && npm test"
   },
   "engines": {

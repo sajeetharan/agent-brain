@@ -5,6 +5,54 @@ import { packs, agentIds } from '../src/packs.js';
 import { renderSetup } from '../src/render.js';
 import { createArchive } from '../web/archive.js';
 import { createDownloadTracker } from '../web/analytics.js';
+import { startSetupNavigation } from '../web/navigation.js';
+
+function navigationBrowser(hash = '') {
+  const focused = [];
+  const listeners = new Map();
+  const views = ['home', 'wizard', 'cli'].map(route => ({
+    dataset: { route },
+    hidden: route !== 'home',
+    querySelector: selector => ({ focus: () => focused.push({ route, selector }) }),
+  }));
+  const browser = {
+    location: { hash },
+    document: { querySelectorAll: () => views },
+    addEventListener: (name, listener) => listeners.set(name, listener),
+  };
+  function navigate(nextHash) {
+    browser.location.hash = nextHash;
+    listeners.get('hashchange')();
+  }
+  return { browser, focused, views, navigate, visible: () => views.filter(view => !view.hidden).map(view => view.dataset.route) };
+}
+
+test('setup starts on the method chooser and deep links open only the requested setup', () => {
+  for (const [hash, route] of [['', 'home'], ['#wizard', 'wizard'], ['#cli', 'cli'], ['#unknown', 'home']]) {
+    const fake = navigationBrowser(hash);
+    startSetupNavigation(fake.browser);
+    assert.deepEqual(fake.visible(), [route]);
+    assert.equal(fake.focused.length, hash ? 1 : 0);
+    assert.match(fake.browser.document.title, /Agent Brain/);
+  }
+});
+
+test('setup route changes support returning home and preserve ancillary anchor navigation', () => {
+  const fake = navigationBrowser();
+  startSetupNavigation(fake.browser);
+  for (const [hash, route] of [['#cli', 'cli'], ['#wizard', 'wizard'], ['#home', 'home'], ['#wizard', 'wizard']]) {
+    fake.navigate(hash);
+    assert.deepEqual(fake.visible(), [route]);
+    assert.equal(fake.focused.at(-1).route, route);
+  }
+  assert.equal(fake.focused.at(-1).selector, '.step:not([hidden]) h2');
+  const focusCount = fake.focused.length;
+  fake.navigate('#how-it-works');
+  assert.deepEqual(fake.visible(), ['wizard']);
+  assert.equal(fake.focused.length, focusCount);
+  fake.navigate('');
+  assert.deepEqual(fake.visible(), ['home']);
+});
 
 test('downloaded ZIPs contain the shared templates for every profession and adapter', () => {
   for (const pack of packs) {

@@ -39,7 +39,12 @@ guidance, and pass/fail quality checks, not just a role label.
 ### Recommended: browser wizard
 
 **[Open the live wizard](https://sajeetharan.github.io/agent-brain/)** to get
-started immediately. The hosted page generates the kit in your browser without
+started immediately. The landing page offers **Use the browser UI** or
+**Start with npx**. The browser option opens the visual wizard; the npx option
+opens terminal instructions and a copyable command, with Node.js requirements.
+You can link directly to [browser setup](https://sajeetharan.github.io/agent-brain/#wizard)
+or [npx setup](https://sajeetharan.github.io/agent-brain/#cli).
+The hosted page generates the kit in your browser without
 uploading your answers. GitHub serves the website under its own privacy policy.
 The [project repository](https://github.com/sajeetharan/agent-brain) includes
 the standalone wizard, CLI, source code, build scripts, and tests. Generated
@@ -50,8 +55,8 @@ For offline use:
 
 1. Download the [website distribution](https://github.com/sajeetharan/agent-brain)
    using **Code > Download ZIP** and extract it, or use your existing local copy.
-2. Double-click [index.html](index.html) to open the setup wizard in a current
-   browser. No server, terminal, installation, or account is required.
+2. Double-click [index.html](index.html) in a current browser and select
+   **Use the browser UI**. No server, terminal, installation, or account is required.
 3. Choose your profession and approved AI tools. Answer four optional questions,
    or leave them blank to use provisional defaults.
 4. Preview the generated files, then select **Download my kit (.zip)**.
@@ -193,7 +198,8 @@ Explicit quick/deep interviews still require an interactive terminal. Without
 Optional: run `npm link` in this repository to make `agent-brain` available on
 your local PATH. This links your local checkout; it does not publish a package.
 
-Once a release is published to npm, the CLI can also be run without cloning:
+The published CLI can also be run without cloning, from your own working folder
+outside the Agent Brain source repository:
 
 ```powershell
 npx --registry=https://registry.npmjs.org/ agent-brain-starter init
