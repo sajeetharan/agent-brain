@@ -1,0 +1,6 @@
+node_modules/
+coverage/
+*.tgz
+.agent-brain/
+brain/
+my-agent-brain/

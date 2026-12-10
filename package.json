@@ -1,0 +1,28 @@
+{
+  "name": "agent-brain-starter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local, profession-based starter kit for AI agents.",
+  "type": "module",
+  "bin": {
+    "agent-brain": "./bin/agent-brain.js"
+  },
+  "scripts": {
+    "build:web": "node scripts/build-web.js",
+    "start": "node bin/agent-brain.js",
+    "test": "node --test",
+    "check": "node --check bin/agent-brain.js && node --check src/cli.js && node --check src/packs.js && node --check src/setup.js && node --check src/render.js && node --check web/app.js && node --check web/archive.js && node --check web/analytics.js && node --check scripts/build-web.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md"
+  ],
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.3"
+  }
+}
